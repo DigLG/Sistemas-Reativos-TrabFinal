@@ -1,0 +1,328 @@
+<!doctype html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Quiz</title>
+
+  <style>
+    /* Dimensionamento dos componentes */
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: sans-serif;
+      color: #fff;
+      background: #331861;
+      transition: background 0.3s;
+    }
+
+    /* Cor de fundo destaca o resultado da resposta */
+    body.certo {
+      background: #298c1a;
+    }
+
+    body.errado {
+      background: #c3172f;
+    }
+
+    /* Centraliza o formulario usado para entrar na sala */
+    #entrar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto 0;
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 40px;
+      text-align: center;
+    }
+
+    input,
+    #ok {
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 22px;
+    }
+
+    #ok {
+      color: #331861;
+      background: #fff;
+      font-weight: bold;
+    }
+
+    #erro {
+      min-height: 24px;
+      color: #ffb3bd;
+      text-align: center;
+    }
+
+    /* Organiza o painel da partida e as quatro opcoes em uma grade */
+    #jogo {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    #topo {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 16px;
+      font-size: 18px;
+      opacity: 0.85;
+    }
+
+    #msg {
+      min-height: 44px;
+      padding: 6px 16px 10px;
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    #g {
+      display: grid;
+      flex: 1;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 10px 10px;
+    }
+
+    #g button {
+      border: 0;
+      border-radius: 16px;
+      color: #fff;
+      font-size: 56px;
+      font-weight: bold;
+    }
+
+    #g button:disabled {
+      opacity: 0.25;
+    }
+
+    #g button.sel {
+      outline: 6px solid #fff;
+      outline-offset: -6px;
+      opacity: 1;
+    }
+
+    .b1 {
+      background: #e31c3d;
+    }
+
+    .b2 {
+      background: #216ad1;
+    }
+
+    .b3 {
+      background: #d69a08;
+    }
+
+    .b4 {
+      background: #298c1a;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Tela inicial: jogador informa o nome antes de entrar na partida -->
+  <div id="entrar">
+    <h1>Quiz</h1>
+    <input
+      id="nome"
+      maxlength="10"
+      placeholder="Seu nome (letras e números)"
+      autocomplete="off"
+    >
+    <button id="ok">Entrar</button>
+    <div id="erro"></div>
+  </div>
+
+  <!-- Painel exibido depois de entra, atualiza estado e botoes -->
+  <div id="jogo" hidden>
+    <div id="topo">
+      <span id="eu"></span>
+      <span id="num"></span>
+    </div>
+    <div id="msg"></div>
+    <div id="g">
+      <button id="b1" class="b1">1</button>
+      <button id="b2" class="b2">2</button>
+      <button id="b3" class="b3">3</button>
+      <button id="b4" class="b4">4</button>
+    </div>
+  </div>
+
+  <script>
+    // Atalho para localizar os elementos da pagina pelo identificador
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    var nome = "";
+    // O identificador diferencia jogadores pelo celular que tentem usar o mesmo nome
+    var id = Math.random().toString(36).slice(2, 10);
+    var est = "";
+    var n = "";
+    var enviada = 0;
+    var ultimaN = "";
+
+    try {
+      var salvo = JSON.parse(localStorage.getItem("quiz") || "{}");
+
+      if (salvo.id) {
+        id = salvo.id;
+      }
+
+      if (salvo.nome) {
+        $("nome").value = salvo.nome;
+      }
+    } catch (e) {}
+
+    function get(url, callback) {
+      // Faz uma requisicao ao controle local e devolve null em caso de falha
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", url);
+      xhr.timeout = 3000;
+
+      xhr.onload = function () {
+        callback && callback(xhr.status == 200 ? xhr.responseText : null);
+      };
+
+      xhr.onerror = xhr.ontimeout = function () {
+        callback && callback(null);
+      };
+
+      xhr.send();
+    }
+
+    $("ok").onclick = function () {
+      // Limpa caracteres invalidos antes de solicitar entrada na sala
+      var valor = $("nome").value.replace(/[^A-Za-z0-9]/g, "").slice(0, 10);
+
+      if (!valor) {
+        $("erro").textContent = "Digite um nome";
+        return;
+      }
+
+      $("erro").textContent = "Entrando...";
+
+      get("/join?n=" + valor + "&i=" + id, function (resposta) {
+        if (resposta == "ok") {
+          nome = valor;
+
+          try {
+            localStorage.setItem("quiz", JSON.stringify({
+              id: id,
+              nome: valor
+            }));
+          } catch (e) {}
+
+          $("entrar").hidden = true;
+          $("jogo").hidden = false;
+          $("eu").textContent = valor;
+          tick();
+        } else {
+          $("erro").textContent =
+            resposta == "usado"
+              ? "Esse nome já está em uso"
+              : "Não consegui falar com o controle";
+        }
+      });
+    };
+
+    [1, 2, 3, 4].forEach(function (opcao) {
+      // Cada botao envia no maximo uma resposta por pergunta
+      $("b" + opcao).onclick = function () {
+        if (est != "pergunta" || enviada) {
+          return;
+        }
+
+        enviada = opcao;
+        pinta();
+        get("/resp?n=" + nome + "&o=" + opcao);
+      };
+    });
+
+    function pinta() {
+      // Atualiza mensagens, cores e disponibilidade dos botoes conforme o estado
+      var resultado = pinta.resultado || "";
+      var mensagem = "";
+      var classe = "";
+
+      if (est == "off") {
+        mensagem = "Controle sem conexão com o jogo...";
+      } else if (est == "lobby") {
+        mensagem = "Você está na sala! Aguarde o início";
+      } else if (est == "pergunta") {
+        mensagem = enviada ? "Resposta enviada!" : "Escolha sua resposta";
+      } else if (est == "resultado") {
+        if (resultado.indexOf("certo") == 0) {
+          mensagem = "Acertou! +" + resultado.split(" ")[1];
+          classe = "certo";
+        } else {
+          mensagem = enviada ? "Errou!" : "Sem resposta";
+          classe = "errado";
+        }
+      } else if (est == "placar") {
+        mensagem = "Olhe o placar na tela";
+      } else if (est == "fim") {
+        mensagem = "Fim de jogo!";
+      } else {
+        mensagem = "Sem conexão com o controle...";
+      }
+
+      $("msg").textContent = mensagem;
+      document.body.className = classe;
+      $("num").textContent = n && n != "0" ? "Pergunta " + n : "";
+
+      for (var opcao = 1; opcao <= 4; opcao++) {
+        var botao = $("b" + opcao);
+        botao.disabled = !(est == "pergunta" && !enviada);
+        botao.className =
+          "b" + opcao + (enviada == opcao ? " sel" : "");
+      }
+    }
+
+    function tick() {
+      // Consulta o estado do jogo e agenda a proxima atualizacao da tela
+      get("/st?n=" + nome, function (resposta) {
+        if (resposta) {
+          var partes = resposta.split("|");
+          est = partes[0];
+          n = partes[1];
+          pinta.resultado = partes[2];
+
+          if (est == "pergunta" && n != ultimaN) {
+            ultimaN = n;
+            enviada = 0;
+          }
+
+          enviada = enviada || (+partes[3] || 0);
+        } else {
+          est = "";
+        }
+
+        pinta();
+        setTimeout(tick, 1000);
+      });
+    }
+  </script>
+</body>
+</html>
