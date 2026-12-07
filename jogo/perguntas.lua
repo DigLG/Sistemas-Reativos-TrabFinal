@@ -1,6 +1,4 @@
 -- Cada pergunta: texto, 4 opções, índice da certa (1 a 4) e tempo em segundos
--- TO DO: adicionar perguntas
--- TO DO: Opcionalmente, limitar a quantidade e aleatorizar a ordem das perguntas.
 return {
   {
     texto = "Quem foi o primeiro imperador do Brasil?",
@@ -35,6 +33,66 @@ return {
   {
     texto = "O Brasil era inicialmente uma colônia de qual país?",
     opcoes = { "Espanha", "Portugal", "Inglaterra", "França" },
+    certa = 2, tempo = 10,
+  },
+  {
+    texto = "Qual é o maior planeta do Sistema Solar?",
+    opcoes = { "Terra", "Saturno", "Júpiter", "Netuno" },
+    certa = 3, tempo = 10,
+  },
+  {
+    texto = "Qual é a capital da Austrália?",
+    opcoes = { "Sydney", "Canberra", "Melbourne", "Perth" },
+    certa = 2, tempo = 10,
+  },
+  {
+    texto = "Qual elemento químico tem o símbolo Fe?",
+    opcoes = { "Ferro", "Flúor", "Fósforo", "Frâncio" },
+    certa = 1, tempo = 10,
+  },
+  {
+    texto = "Em Lua, qual sequência inicia um comentário de uma linha?",
+    opcoes = { "//", "/*", "#", "--" },
+    certa = 4, tempo = 10,
+  },
+  {
+    texto = "Qual é a raiz quadrada de 81?",
+    opcoes = { "8", "9", "10", "7" },
+    certa = 2, tempo = 10,
+  },
+  {
+    texto = "Qual oceano é o maior do planeta?",
+    opcoes = { "Atlântico", "Índico", "Pacífico", "Ártico" },
+    certa = 3, tempo = 10,
+  },
+  {
+    texto = "Qual número decimal corresponde ao binário 1010?",
+    opcoes = { "8", "10", "12", "14" },
+    certa = 2, tempo = 10,
+  },
+  {
+    texto = "Em que ano ocorreu a primeira chegada de humanos à Lua?",
+    opcoes = { "1959", "1969", "1979", "1989" },
+    certa = 2, tempo = 10,
+  },
+  {
+    texto = "Qual é a fórmula química da água?",
+    opcoes = { "CO2", "O2", "H2O", "NaCl" },
+    certa = 3, tempo = 10,
+  },
+  {
+    texto = "A qual empresa pertence a franquia de jogos Mario?",
+    opcoes = { "Sega", "Sony", "Nintendo", "Capcom" },
+    certa = 3, tempo = 10,
+  },
+  {
+    texto = "Ao nível do mar, a que temperatura a água pura ferve?",
+    opcoes = { "0 °C", "50 °C", "100 °C", "150 °C" },
+    certa = 3, tempo = 10,
+  },
+  {
+    texto = "O que significa o código HTTP 404?",
+    opcoes = { "Acesso permitido", "Página não encontrada", "Erro interno", "Redirecionamento" },
     certa = 2, tempo = 10,
   },
   {

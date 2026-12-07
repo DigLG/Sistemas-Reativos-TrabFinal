@@ -1,3 +1,8 @@
+-- Alunos:
+-- Diego Gomes - 2321299
+-- Guilherme Senko - 2011478
+-- Robert Ronald - 2020336
+--
 -- Quiz minigame
 --
 -- Tópicos (prefixo quiz/<SALA>/):
@@ -9,10 +14,14 @@
 -- Teclas: ESPAÇO avança | T adiciona/remove o jogador de teclado | 1-4 responde por ele | ESC sai
 
 local cfg = require("config")
-local perguntas = require("perguntas")
+local bancoPerguntas = require("perguntas")
+-- LuaSocket do LOVE 11 nao cria a variavel global "socket"; a mqtt_library depende dela
+socket = require("socket")
 local MQTT = require("mqtt_library")
 
 local W, H = 1280, 720
+local QUANTIDADE_PERGUNTAS = 10
+local perguntas = {}
 local P = "quiz/" .. cfg.SALA .. "/"
 local TECLADO = "TECLADO"
 
@@ -160,6 +169,25 @@ local function iniciarPergunta()
   avisarEstado()
 end
 
+local function sortearPerguntas()
+  local indices = {}
+  for i = 1, #bancoPerguntas do
+    indices[i] = i
+  end
+
+  -- Embaralha os indices sem alterar a ordem do banco de perguntas.
+  for i = #indices, 2, -1 do
+    local j = math.random(i)
+    indices[i], indices[j] = indices[j], indices[i]
+  end
+
+  perguntas = {}
+  local quantidade = math.min(QUANTIDADE_PERGUNTAS, #indices)
+  for i = 1, quantidade do
+    perguntas[i] = bancoPerguntas[indices[i]]
+  end
+end
+
 function encerrarPergunta()
   local q = perguntas[atual]
   contagem = { 0, 0, 0, 0 }
@@ -199,6 +227,7 @@ local function reiniciar()
     j.pontos, j.sequencia, j.ganho, j.resposta = 0, 0, 0, nil
   end
   atual = 0
+  perguntas = {}
   estado = "lobby"
   avisarEstado()
 end
@@ -206,7 +235,10 @@ end
 local function avancar()
   -- Cada avancar leva o jogo para a proxima etapa do fluxo
   if estado == "lobby" then
-    if numJogadores() > 0 then iniciarPergunta() end
+    if numJogadores() > 0 then
+      sortearPerguntas()
+      iniciarPergunta()
+    end
   elseif estado == "pergunta" then
     encerrarPergunta()
   elseif estado == "resultado" then

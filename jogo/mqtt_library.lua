@@ -397,7 +397,15 @@ function MQTT.client:message_write(                             -- Internal API
 
 -- TODO: Complete implementation of fixed header byte 1
 
-  local message = string.char(MQTT.Utility.shift_left(message_type, 4))
+  local header = MQTT.Utility.shift_left(message_type, 4)
+  -- SUBSCRIBE, UNSUBSCRIBE e PUBREL exigem os bits de flag 0010 no cabecalho;
+  -- brokers atuais (ex.: test.mosquitto.org) derrubam a conexao sem eles
+  if (message_type == MQTT.message.TYPE_SUBSCRIBE or
+      message_type == MQTT.message.TYPE_UNSUBSCRIBE or
+      message_type == MQTT.message.TYPE_PUBREL) then
+    header = header + 2
+  end
+  local message = string.char(header)
 
   if (payload == nil) then
     message = message .. string.char(0)  -- Zero length, no payload
