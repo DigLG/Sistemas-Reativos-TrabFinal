@@ -1,3 +1,8 @@
+-- Alunos:
+-- Diego Gomes - 2321299
+-- Guilherme Senko - 2011478
+-- Robert Ronald - 2020336
+--
 -- Quiz minigame
 --
 -- Tópicos (prefixo quiz/<SALA>/):
@@ -10,6 +15,8 @@
 
 local cfg = require("config")
 local bancoPerguntas = require("perguntas")
+-- LuaSocket do LOVE 11 nao cria a variavel global "socket"; a mqtt_library depende dela
+socket = require("socket")
 local MQTT = require("mqtt_library")
 
 local W, H = 1280, 720
